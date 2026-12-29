@@ -80,8 +80,13 @@ function render(now = performance.now()) {
   if (Math.abs(target - position) < 0.0005) position = target;
   let p = position,
     index = Math.min(2, Math.round(p)),
+    compareEl = document.getElementById("compare"),
+    garageTop = $("#garage").offsetTop,
+    compareTop = compareEl ? compareEl.offsetTop : Infinity,
     section =
-      scrollY >= $("#garage").offsetTop - h * 0.2
+      scrollY >= compareTop - h * 0.35
+        ? 3
+        : scrollY >= garageTop - h * 0.25
           ? 2
           : p >= 2.65
             ? 1
@@ -133,7 +138,17 @@ function render(now = performance.now()) {
   }
   if (index !== active) {
     active = index;
+    const car = heroCars[index];
     $(".info h1").textContent = nameOf(index);
+    const metaEl = $(".hero-meta");
+    if (metaEl && car) {
+      metaEl.textContent =
+        (en ? car.originCity + ", " + car.country : car.arOriginCity + "، " + car.arCountry) +
+        " · " +
+        car.year +
+        " · " +
+        (en ? car.valueDisplay : car.arValueDisplay);
+    }
     $(".stage .stats").innerHTML = stats(index);
     all(".choice button").forEach((b, j) =>
       b.classList.toggle("active", j === index),
@@ -151,7 +166,7 @@ function render(now = performance.now()) {
   }
   if (section !== prior || p < 3) {
     stage.style.color = active === 2 ? "white" : "#101417";
-    $("header").classList.toggle("dark", active === 2);
+    $("header").classList.toggle("dark", active === 2 || section >= 1);
     all("nav button").forEach((b, j) =>
       b.classList.toggle("active", j === section),
     );
@@ -163,7 +178,8 @@ function render(now = performance.now()) {
   $(".caption").style.opacity = smooth((p - 2.35) / 0.38);
   $(".caption").style.transform =
     "translateY(" + (1 - smooth((p - 2.35) / 0.38)) * 55 + "px)";
-  $(".caption button").style.pointerEvents = p > 2.7 ? "auto" : "none";
+  const btns = all(".caption button");
+  btns.forEach((b) => (b.style.pointerEvents = p > 2.7 ? "auto" : "none"));
 }
 function frame(now) {
   if (
@@ -182,31 +198,3 @@ addEventListener("scrollend", () => {
 });
 labels();
 requestAnimationFrame(frame);
-if (!reduced) {
-  const observer = new IntersectionObserver(
-    ([e]) => {
-      if (e.isIntersecting) {
-        all(".row button").forEach((b, i) =>
-          b.animate(
-            [
-              { transform: "translateX(-45vw)", opacity: 0 },
-              {
-                transform: "translateX(0)",
-                opacity: i === selected ? 1 : 0.55,
-              },
-            ],
-            {
-              duration: 850,
-              delay: 150 * i,
-              easing: "cubic-bezier(.18,.8,.2,1)",
-              fill: "backwards",
-            },
-          ),
-        );
-        observer.disconnect();
-      }
-    },
-    { threshold: 0.1 },
-  );
-  observer.observe($(".row"));
-}

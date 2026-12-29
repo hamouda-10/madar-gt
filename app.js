@@ -1,70 +1,55 @@
 const $ = (s) => document.querySelector(s),
-  all = (s) => [...document.querySelectorAll(s)],
-  cars = [
-    [
-      "PORSCHE",
-      "911 GT3 RS",
-      "بورشه",
-      "525",
-      "3.2",
-      "296",
-      "4.0 L · Flat 6 · PDK",
-      "#e3e7e9",
-      "#09171e",
-    ],
-    [
-      "FERRARI",
-      "296 GTB",
-      "فيراري",
-      "830",
-      "2.9",
-      "330+",
-      "3.0 L · V6 Hybrid · DCT",
-      "#f4e4d7",
-      "#950713",
-    ],
-    [
-      "BUGATTI",
-      "CHIRON",
-      "بوغاتي",
-      "1500",
-      "2.3",
-      "350",
-      "8.0 L · W16 · DSG",
-      "#151515",
-      "#cf6126",
-    ],
-  ];
-let en = false,
-  active = -1,
+  all = (s) => [...document.querySelectorAll(s)];
+
+const heroCars = MADAR_CARS.slice(0, 3);
+const cars = heroCars.map((c) => [
+  c.make,
+  c.title,
+  c.arMake,
+  String(c.hp),
+  String(c.accel),
+  c.topSpeedDisplay,
+  c.engineShort,
+  c.bg,
+  c.ink,
+]);
+
+let en = false;
+try {
+  en = localStorage.getItem("madar_lang") === "en";
+} catch {
+  // Ignore storage errors
+}
+
+let active = -1,
   selected = 0,
   sound = false,
   ctx,
   osc,
-  volume;
+  osc2,
+  filterNode,
+  volume,
+  rpmAnimFrame;
+
 const tr = (a, b) => (en ? b : a),
-  model = (i) => cars[i][1] + (i === 2 ? " Pur Sport" : ""),
+  model = (i) => heroCars[i].model,
   nameOf = (i) =>
-    (en ? cars[i][0] : cars[i][2]) + " " + "\u2066" + model(i) + "\u2069",
+    (en ? heroCars[i].make : heroCars[i].arMake) +
+    " \u2066" +
+    heroCars[i].model +
+    "\u2069",
   reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-cars.forEach(([make, title, ar, h, t, s, m, bg, ink], i) => {
+
+heroCars.forEach((car, i) => {
+  const { make, title, bg, ink, gradTop, gradBot } = car;
   $("#slides").insertAdjacentHTML(
     "beforeend",
-    `<div class="slide ${i == 2 ? "night" : ""}" style="--bg:${bg}"><div class="wall"></div><div class="floor"></div><div class="type"><div class="make">${make}</div><svg viewBox="0 0 1000 180" preserveAspectRatio="none"><defs><linearGradient id="g${i}" x2="0%" y2="100%"><stop stop-color="${i == 0 ? "#586770" : i == 1 ? "#ed5341" : "#fff1cf"}"/><stop offset=".55" stop-color="${ink}"/><stop offset="1" stop-color="${i == 0 ? "#030709" : i == 1 ? "#480407" : "#682300"}"/></linearGradient></defs><text x="500" text-anchor="middle" y="164" font-family="Arial,sans-serif" font-weight="1000" font-size="213" textLength="979" lengthAdjust="spacingAndGlyphs" fill="url(#g${i})" stroke="url(#g${i})" stroke-width="7" stroke-linejoin="round">${title}</text></svg></div><div class="auto"><img alt="${make} ${title}" src="assets/${i}.webp"><img alt="" src="assets/${i}.webp"></div></div>`,
+    `<div class="slide ${i === 2 ? "night" : ""}" style="--bg:${bg}"><div class="wall"></div><div class="floor"></div><div class="type"><div class="make">${make}</div><svg viewBox="0 0 1000 180" preserveAspectRatio="none"><defs><linearGradient id="g${i}" x2="0%" y2="100%"><stop stop-color="${gradTop}"/><stop offset=".55" stop-color="${ink}"/><stop offset="1" stop-color="${gradBot}"/></linearGradient></defs><text x="500" text-anchor="middle" y="164" font-family="Arial,sans-serif" font-weight="1000" font-size="213" textLength="979" lengthAdjust="spacingAndGlyphs" fill="url(#g${i})" stroke="url(#g${i})" stroke-width="7" stroke-linejoin="round">${title}</text></svg></div><div class="auto"><img alt="${make} ${title}" src="assets/${i}.webp"><img alt="" src="assets/${i}.webp"></div></div>`,
   );
   $(".choice").innerHTML +=
     '<button aria-label="' + make + '" onclick="go(' + i + ')"></button>';
-  $(".row").innerHTML +=
-    '<button onclick="selected=' +
-    i +
-    ';details()"><img src="assets/' +
-    i +
-    '.webp" alt=""><b dir="ltr">' +
-    make +
-    " " +
-    model(i) +
-    "</b></button>";
 });
+
 function stats(i) {
   return [
     tr("حصان", "PS"),
@@ -81,43 +66,36 @@ function stats(i) {
     )
     .join("");
 }
-function details() {
-  all(".row button").forEach((b, i) => {
-    b.classList.toggle("active", i === selected);
-    b.setAttribute("aria-pressed", i === selected);
-  });
-  $(".detail").innerHTML =
-    '<div><h3 dir="auto">' +
-    nameOf(selected) +
-    '</h3><p dir="ltr">' +
-    cars[selected][6] +
-    '</p></div><div class="stats">' +
-    stats(selected) +
-    '</div><button onclick="go(selected)">' +
-    tr("عرض السيارة", "Show car") +
-    "</button>";
-}
+
 function hall() {
   jump("garage");
 }
+
 function jump(id) {
-  document
-    .getElementById(id)
-    .scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
 }
+
 function inspect() {
-  selected = active;
-  details();
-  jump("garage");
+  const idx = Math.max(0, Math.min(heroCars.length - 1, active));
+  selected = idx;
+  if (typeof window.openInspector === "function") {
+    window.openInspector(heroCars[idx].id);
+  } else {
+    jump("garage");
+  }
 }
+
 function go(i) {
   scrollTo({
     top: ((i + 3) % 3) * $(".stage").offsetHeight,
     behavior: reduced ? "instant" : "smooth",
   });
 }
+
 $("#prev").onclick = () => go(active - 1);
 $("#next").onclick = () => go(active + 1);
+
 let tx, ty;
 $(".stage").ontouchstart = (e) => {
   tx = e.touches[0].clientX;
@@ -131,81 +109,194 @@ $(".stage").ontouchend = (e) => {
   )
     go(active - Math.sign(dx));
 };
+
 onkeydown = (e) => {
+  const inspOpen =
+    document.getElementById("inspector-backdrop") &&
+    !document.getElementById("inspector-backdrop").hidden;
+  if (inspOpen) return;
   if (
     scrollY < $("#tunnel").offsetTop &&
     ["ArrowLeft", "ArrowRight"].includes(e.key)
-  )
+  ) {
     go(active + (e.key === "ArrowLeft" ? -1 : 1));
+  }
 };
+
 const slides = all(".slide"),
   clamp = (x) => Math.max(0, Math.min(1, x));
-function rev() {
-  if (!sound) return;
-  let now = ctx.currentTime;
-  osc.frequency.cancelScheduledValues(now);
-  osc.frequency.setValueAtTime(39, now);
-  osc.frequency.exponentialRampToValueAtTime(98 + active * 18, now + 0.52);
-  osc.frequency.exponentialRampToValueAtTime(37, now + 1.35);
-  volume.gain.cancelScheduledValues(now);
-  volume.gain.setTargetAtTime(0.13, now, 0.08);
-  volume.gain.setTargetAtTime(0.012, now + 0.55, 0.29);
-}
-$(".audio").onclick = () => {
+
+function ensureAudio() {
   if (!ctx) {
-    ctx = new AudioContext();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    ctx = new AudioCtx();
     osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    let filter = ctx.createBiquadFilter();
-    filter.frequency.value = 330;
+    osc2 = ctx.createOscillator();
+    filterNode = ctx.createBiquadFilter();
+    filterNode.type = "lowpass";
+    filterNode.Q.value = 3.2;
+    filterNode.frequency.value = 380;
     volume = ctx.createGain();
     volume.gain.value = 0;
-    osc.connect(filter).connect(volume).connect(ctx.destination);
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.45;
+    osc.connect(filterNode);
+    osc2.connect(subGain).connect(filterNode);
+    filterNode.connect(volume).connect(ctx.destination);
     osc.start();
+    osc2.start();
   }
+  return true;
+}
+
+function playEngineRev(carObj, onRpm) {
+  if (!ensureAudio()) return;
+  const profile = (carObj && carObj.sound) || {
+    baseHz: 39,
+    peakHz: 140,
+    harmonic: 2,
+    type: "sawtooth",
+    filterHz: 420,
+  };
+  const redline = (carObj && carObj.redline) || 8500;
+  if (ctx.state === "suspended") ctx.resume();
+
+  const now = ctx.currentTime;
+  osc.type = profile.type;
+  osc2.type = profile.type === "triangle" ? "sine" : "triangle";
+  filterNode.frequency.cancelScheduledValues(now);
+  filterNode.frequency.setValueAtTime(profile.filterHz * 0.55, now);
+  filterNode.frequency.exponentialRampToValueAtTime(
+    profile.filterHz * 1.9,
+    now + 0.55,
+  );
+  filterNode.frequency.exponentialRampToValueAtTime(
+    profile.filterHz * 0.6,
+    now + 1.45,
+  );
+
+  osc.frequency.cancelScheduledValues(now);
+  osc.frequency.setValueAtTime(profile.baseHz, now);
+  osc.frequency.exponentialRampToValueAtTime(profile.peakHz, now + 0.55);
+  osc.frequency.exponentialRampToValueAtTime(profile.baseHz * 0.96, now + 1.45);
+
+  osc2.frequency.cancelScheduledValues(now);
+  osc2.frequency.setValueAtTime(profile.baseHz * profile.harmonic, now);
+  osc2.frequency.exponentialRampToValueAtTime(
+    profile.peakHz * profile.harmonic,
+    now + 0.55,
+  );
+  osc2.frequency.exponentialRampToValueAtTime(
+    profile.baseHz * profile.harmonic * 0.96,
+    now + 1.45,
+  );
+
+  volume.gain.cancelScheduledValues(now);
+  volume.gain.setTargetAtTime(0.14, now, 0.06);
+  volume.gain.setTargetAtTime(0.014, now + 0.6, 0.3);
+  if (!sound) {
+    volume.gain.setTargetAtTime(0.0001, now + 1.5, 0.14);
+  }
+
+  if (typeof onRpm === "function") {
+    cancelAnimationFrame(rpmAnimFrame);
+    const t0 = performance.now();
+    const tick = (t) => {
+      const elapsed = (t - t0) / 1450;
+      if (elapsed >= 1) {
+        onRpm(Math.round(redline * 0.11), 0.11);
+        return;
+      }
+      const norm =
+        elapsed < 0.38
+          ? 0.11 + 0.87 * Math.sin((elapsed / 0.38) * (Math.PI / 2))
+          : 0.98 - 0.87 * ((elapsed - 0.38) / 0.62) ** 0.7;
+      onRpm(Math.round(redline * norm), norm);
+      rpmAnimFrame = requestAnimationFrame(tick);
+    };
+    rpmAnimFrame = requestAnimationFrame(tick);
+  }
+}
+
+function rev() {
+  if (!sound) return;
+  const idx = Math.max(0, Math.min(heroCars.length - 1, active));
+  playEngineRev(heroCars[idx]);
+}
+
+$(".audio").onclick = () => {
+  if (!ensureAudio()) return;
   sound = !sound;
   if (sound) {
     ctx.resume();
     rev();
-  } else ctx.suspend();
+  } else {
+    ctx.suspend();
+  }
   $(".audio").classList.toggle("playing", sound);
   $(".audio").setAttribute("aria-pressed", sound);
 };
+
 function labels() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
+  document.title = tr(
+    "مدار — معرض السيارات الرياضية والفائقة الفخامة",
+    "Madar GT — Luxury & Hypercar Virtual Showroom",
+  );
   $("#lang").textContent = tr("EN", "عربي");
   $(".audio span").textContent = tr("الصوت", "Sound");
   all("nav button").forEach(
     (b, i) =>
       (b.textContent = tr(
-        ["السيارات", "النفق", "صالة العرض"],
-        ["Cars", "Tunnel", "Showroom"],
+        ["السيارات", "النفق", "صالة العرض", "المقارنة"],
+        ["Cars", "Tunnel", "Showroom", "Compare"],
       )[i]),
   );
   $("#prev").ariaLabel = tr("السابقة", "Previous");
   $("#next").ariaLabel = tr("التالية", "Next");
-  $(".info button").textContent = tr("عرض المواصفات", "Specifications");
+  $(".hero-actions button:first-child").textContent = tr(
+    "عرض التفاصيل الكاملة",
+    "Full dossier",
+  );
+  $(".hero-actions .hero-secondary").textContent = tr(
+    "تصفّح 15 سيارة",
+    "Browse 15 cars",
+  );
   $(".switch span").textContent = tr("مرّر للاستكشاف", "Scroll to explore");
   $(".caption h2").textContent = tr(
     "بوغاتي شيرون بور سبورت",
-    "Chiron Pur Sport",
+    "Bugatti Chiron Pur Sport",
   );
   $(".caption p").textContent = tr(
-    "من الثبات إلى ١٠٠ كم/ساعة في ٢٫٣ ثانية.",
-    "From 0 to 100 km/h in 2.3 seconds.",
+    "من الثبات إلى 100 كم/ساعة في 2.3 ثانية · محرك W16 رباعي التيربو بقوة 1,500 حصان.",
+    "From 0 to 100 km/h in 2.3 seconds · Quad-turbo W16 producing 1,500 PS.",
   );
-  $(".caption button").textContent = tr("ادخل صالة العرض", "Enter showroom");
-  $("#garage h2").textContent = tr("صالة العرض", "Showroom");
-  $("footer").textContent = tr(
-    "مدار © ٢٠٢٦  —  معرض افتراضي مستقل. الصور تخيلية.",
-    "MADAR © 2026  —  Independent virtual showroom. Illustrative imagery.",
+  $("#tunnel-enter-btn").textContent = tr(
+    "ادخل صالة العرض",
+    "Enter showroom",
   );
+  $("#tunnel-dossier-btn").textContent = tr(
+    "مواصفات بوغاتي",
+    "Bugatti dossier",
+  );
+  $("#tunnel-speed-unit").textContent = tr("كم/ساعة", "KM/H");
+  $("#tunnel-gear-label").textContent = tr("الترس", "GEAR");
   active = -1;
-  details();
-  render();
+  if (typeof render === "function") render();
+  if (typeof window.refreshShowroomLabels === "function") {
+    window.refreshShowroomLabels();
+  }
 }
+
 $("#lang").onclick = () => {
   en = !en;
+  try {
+    localStorage.setItem("madar_lang", en ? "en" : "ar");
+  } catch {
+    // Ignore storage errors
+  }
   labels();
 };

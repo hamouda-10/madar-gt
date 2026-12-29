@@ -1,6 +1,8 @@
 const canvas = $(".scene canvas"),
   c = canvas.getContext("2d"),
-  rear = $(".rear");
+  rear = $(".rear"),
+  tunnelSpeedEl = document.getElementById("tunnel-speed"),
+  tunnelGearEl = document.getElementById("tunnel-gear");
 let W, H, road, ratio;
 function resizeRoad() {
   W = canvas.clientWidth;
@@ -129,4 +131,24 @@ function race(t, time) {
     "px) scale(" +
     scale +
     ")";
+
+  if (tunnelSpeedEl && tunnelGearEl) {
+    const speed = Math.round(Math.min(350, Math.pow(t, 0.72) * 350));
+    const gear =
+      speed < 62
+        ? 1
+        : speed < 108
+          ? 2
+          : speed < 156
+            ? 3
+            : speed < 208
+              ? 4
+              : speed < 262
+                ? 5
+                : speed < 312
+                  ? 6
+                  : 7;
+    tunnelSpeedEl.textContent = String(speed);
+    tunnelGearEl.textContent = String(gear);
+  }
 }

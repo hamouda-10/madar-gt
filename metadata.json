@@ -1,0 +1,8 @@
+{
+  "name": "Madar GT",
+  "description": "Arabic and English sports car virtual showroom with scroll-driven motion and a canvas tunnel scene.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

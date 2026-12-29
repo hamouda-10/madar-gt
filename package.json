@@ -1,0 +1,19 @@
+{
+  "name": "madar-gt",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Arabic and English sports car virtual showroom with scroll-driven motion and canvas tunnel scene.",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check cars.js && node --check app.js && node --check tunnel.js && node --check motion.js && node --check showroom.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check cars.js && node --check app.js && node --check tunnel.js && node --check motion.js && node --check showroom.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

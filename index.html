@@ -1,82 +1,210 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  />
-  <title>مدار — معرض السيارات الرياضية</title>
-  <link rel="stylesheet" href="base.css" /><link
-    href="motion.css"
-    rel="stylesheet"
-  />
-  <header>
-    <button class="logo" onclick="go(0)">
-      <svg viewBox="0 0 66 36" fill="currentColor">
-        <path
-          d="M0 34 20 2h11L11 34zm17 0L37 2h10l19 32H54L42 13 29 34zm18 0 7-11 7 11z"
-        /></svg
-      >مدار
-    </button>
-    <nav>
-      <button onclick="go(0)"></button><button onclick="jump('tunnel')"></button
-      ><button onclick="hall()"></button>
-    </nav>
-    <div class="controls">
-      <button id="lang">EN</button
-      ><button class="audio" aria-pressed="false">
-        <i><b></b><b></b><b></b><b></b><b></b></i><span></span>
-      </button>
-    </div>
-  </header>
-  <main>
-    <section id="drive">
-      <div class="stage">
-        <div id="slides"></div>
-        <button class="side" id="prev"></button
-        ><button class="side" id="next"></button>
-        <div class="info">
-          <h1 dir="auto"></h1>
-          <button onclick="inspect()"></button>
-        </div>
-        <div class="stats"></div>
-        <div class="switch">
-          <div class="choice"></div>
-          <span></span>
-        </div>
-      </div>
-    </section>
-    <section id="tunnel">
-      <div class="scene">
-        <canvas></canvas>
-        <div class="rear">
-          <img src="assets/rear.webp" alt="بوغاتي شيرون" /><img
-            src="assets/rear.webp"
-            alt=""
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مدار — معرض السيارات الرياضية والفائقة الفخامة</title>
+    <meta
+      name="description"
+      content="معرض افتراضي فاخر يضم أندر وأغلى السيارات الرياضية والهايبركار في العالم مع مقارنة تفاعلية ومواصفات هندسية مفصّلة وتجربة صوت محركات."
+    />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="motion.css" />
+    <link rel="stylesheet" href="showroom.css" />
+  </head>
+  <body>
+    <header>
+      <button class="logo" onclick="go(0)" aria-label="مدار">
+        <svg viewBox="0 0 66 36" fill="currentColor" aria-hidden="true">
+          <path
+            d="M0 34 20 2h11L11 34zm17 0L37 2h10l19 32H54L42 13 29 34zm18 0 7-11 7 11z"
           />
-        </div>
-        <div class="shade"></div>
-        <div class="caption">
-          <h2></h2>
-          <p></p>
-          <div class="pick"></div>
-          <button
-            onclick="
-              selected = 2;
-              details();
-              jump('garage');
-            "
-          ></button>
-        </div>
+        </svg>
+        مدار
+      </button>
+      <nav aria-label="التنقل الرئيسي">
+        <button onclick="go(0)"></button>
+        <button onclick="jump('tunnel')"></button>
+        <button onclick="jump('garage')"></button>
+        <button onclick="jump('compare')"></button>
+      </nav>
+      <div class="controls">
+        <button id="lang" aria-label="تبديل اللغة">EN</button>
+        <button class="audio" aria-pressed="false">
+          <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
+          <span></span>
+        </button>
       </div>
-    </section>
-    <section id="garage">
-      <h2></h2>
-      <div class="row"></div>
-      <div class="detail"></div>
-      <footer></footer>
-    </section>
-  </main>
-  <script src="app.js"></script>
-  <script src="tunnel.js"></script>
-  <script src="motion.js"></script>
+    </header>
+
+    <main>
+      <section id="drive">
+        <div class="stage">
+          <div id="slides"></div>
+          <button class="side" id="prev" aria-label="السابقة"></button>
+          <button class="side" id="next" aria-label="التالية"></button>
+          <div class="info">
+            <h1 dir="auto"></h1>
+            <p class="hero-meta" dir="auto"></p>
+            <div class="hero-actions">
+              <button onclick="inspect()"></button>
+              <button class="hero-secondary" onclick="jump('garage')"></button>
+            </div>
+          </div>
+          <div class="stats"></div>
+          <div class="switch">
+            <div class="choice"></div>
+            <span></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tunnel">
+        <div class="scene">
+          <canvas></canvas>
+          <div class="rear">
+            <img src="assets/rear.webp" alt="بوغاتي شيرون بور سبورت" />
+            <img src="assets/rear.webp" alt="" aria-hidden="true" />
+          </div>
+          <div class="shade"></div>
+          <div class="caption">
+            <div class="tunnel-telemetry" dir="ltr">
+              <div class="tel-block">
+                <strong id="tunnel-speed">0</strong>
+                <span id="tunnel-speed-unit">KM/H</span>
+              </div>
+              <div class="tel-divider" aria-hidden="true"></div>
+              <div class="tel-block">
+                <strong id="tunnel-gear">1</strong>
+                <span id="tunnel-gear-label">GEAR</span>
+              </div>
+            </div>
+            <h2></h2>
+            <p></p>
+            <div class="tunnel-actions">
+              <button
+                class="tunnel-primary"
+                onclick="jump('garage')"
+                id="tunnel-enter-btn"
+              ></button>
+              <button
+                class="tunnel-ghost"
+                onclick="openInspector('bugatti-chiron-pur-sport')"
+                id="tunnel-dossier-btn"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="garage">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker" id="garage-kicker"></p>
+              <h2 id="garage-title"></h2>
+              <p class="section-sub" id="garage-sub"></p>
+            </div>
+          </div>
+
+          <div class="summary-strip" id="collection-summary"></div>
+
+          <div class="toolbar">
+            <div class="filter-tabs" id="category-tabs" role="tablist"></div>
+            <div class="toolbar-right">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  autocomplete="off"
+                  aria-label="بحث في السيارات"
+                />
+              </div>
+              <select id="sort-select" aria-label="ترتيب السيارات"></select>
+              <div class="view-toggle" role="group" aria-label="طريقة العرض">
+                <button id="view-grid" class="active" aria-pressed="true"></button>
+                <button id="view-list" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+
+          <div id="catalog-container"></div>
+
+          <div id="vault-section" class="vault-section">
+            <div class="vault-head">
+              <p class="section-kicker" id="vault-kicker"></p>
+              <h3 id="vault-title"></h3>
+              <p class="section-sub" id="vault-sub"></p>
+            </div>
+            <div id="vault-container" class="vault-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="compare">
+        <div class="shell">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker" id="compare-kicker"></p>
+              <h2 id="compare-title"></h2>
+              <p class="section-sub" id="compare-sub"></p>
+            </div>
+            <button id="compare-reset" class="text-action"></button>
+          </div>
+
+          <div class="compare-selectors" id="compare-selectors"></div>
+          <div id="compare-body"></div>
+        </div>
+      </section>
+
+      <section id="requests-band" class="shell requests-band" hidden>
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" id="req-kicker"></p>
+            <h3 id="req-title"></h3>
+          </div>
+          <button id="req-clear" class="text-action"></button>
+        </div>
+        <div id="requests-list" class="requests-list"></div>
+      </section>
+
+      <footer class="site-footer shell">
+        <div class="footer-row">
+          <p id="footer-copy"></p>
+          <p id="footer-note"></p>
+        </div>
+      </footer>
+    </main>
+
+    <div id="inspector-backdrop" class="inspector-backdrop" hidden>
+      <aside
+        id="inspector"
+        class="inspector"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inspector-title"
+      >
+        <div class="inspector-topbar">
+          <div class="inspector-nav">
+            <button id="insp-prev" aria-label="السيارة السابقة"></button>
+            <button id="insp-next" aria-label="السيارة التالية"></button>
+          </div>
+          <button id="insp-close" class="insp-close" aria-label="إغلاق"></button>
+        </div>
+        <div id="inspector-content" class="inspector-content"></div>
+      </aside>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="cars.js"></script>
+    <script src="app.js"></script>
+    <script src="tunnel.js"></script>
+    <script src="motion.js"></script>
+    <script src="showroom.js"></script>
+  </body>
 </html>
