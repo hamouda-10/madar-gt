@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>مدار — معرض السيارات الرياضية</title>
+  <link rel="stylesheet" href="base.css" /><link
+    href="motion.css"
+    rel="stylesheet"
+  />
+  <header>
+    <button class="logo" onclick="go(0)">
+      <svg viewBox="0 0 66 36" fill="currentColor">
+        <path
+          d="M0 34 20 2h11L11 34zm17 0L37 2h10l19 32H54L42 13 29 34zm18 0 7-11 7 11z"
+        /></svg
+      >مدار
+    </button>
+    <nav>
+      <button onclick="go(0)"></button><button onclick="jump('tunnel')"></button
+      ><button onclick="hall()"></button>
+    </nav>
+    <div class="controls">
+      <button id="lang">EN</button
+      ><button class="audio" aria-pressed="false">
+        <i><b></b><b></b><b></b><b></b><b></b></i><span></span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section id="drive">
+      <div class="stage">
+        <div id="slides"></div>
+        <button class="side" id="prev"></button
+        ><button class="side" id="next"></button>
+        <div class="info">
+          <h1 dir="auto"></h1>
+          <button onclick="inspect()"></button>
+        </div>
+        <div class="stats"></div>
+        <div class="switch">
+          <div class="choice"></div>
+          <span></span>
+        </div>
+      </div>
+    </section>
+    <section id="tunnel">
+      <div class="scene">
+        <canvas></canvas>
+        <div class="rear">
+          <img src="assets/rear.webp" alt="بوغاتي شيرون" /><img
+            src="assets/rear.webp"
+            alt=""
+          />
+        </div>
+        <div class="shade"></div>
+        <div class="caption">
+          <h2></h2>
+          <p></p>
+          <div class="pick"></div>
+          <button
+            onclick="
+              selected = 2;
+              details();
+              jump('garage');
+            "
+          ></button>
+        </div>
+      </div>
+    </section>
+    <section id="garage">
+      <h2></h2>
+      <div class="row"></div>
+      <div class="detail"></div>
+      <footer></footer>
+    </section>
+  </main>
+  <script src="app.js"></script>
+  <script src="tunnel.js"></script>
+  <script src="motion.js"></script>
+</html>
